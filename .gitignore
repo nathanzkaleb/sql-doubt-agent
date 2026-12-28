@@ -1,0 +1,7 @@
+data/
+bird/
+.venv/
+__pycache__/
+*.jsonl
+mlflow.db
+mlruns/

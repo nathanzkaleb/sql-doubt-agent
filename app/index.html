@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>SQL Doubt Agent</title>
+<style>body{font:15px system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}input{width:75%;padding:.5rem}td,th{border-bottom:1px solid #ccc;padding:.3rem .6rem}pre{white-space:pre-wrap}</style>
+<h1>SQL Doubt Agent</h1><p>Synthetic store data.</p>
+<input id="q" value="What is total revenue by product category?"> <button id="b">Ask</button>
+<p id="s"></p><pre id="sql"></pre><table id="t"></table><h3>Review queue</h3><pre id="r"></pre>
+<script>
+const row=(cells,tag)=>{const tr=t.insertRow();cells.forEach(v=>{const c=document.createElement(tag);c.textContent=v;tr.append(c)})};
+const queue=async()=>r.textContent=(await (await fetch("/reviews")).json()).map(x=>x.question+"\n  "+x.sql).join("\n\n");
+b.onclick=async()=>{b.disabled=true;s.textContent="Thinking...";sql.textContent=t.textContent="";
+ try{const res=await fetch("/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q.value})});
+  const d=await res.json();if(!res.ok)throw Error(JSON.stringify(d.detail));
+  s.textContent=`Agreement ${Math.round(d.agreement*100)}%. Verifier: ${d.confidence==null?"not trained yet":Math.round(d.confidence*100)+"%"}.${d.review?" Sent to review.":""}`;
+  sql.textContent=d.sql;if(d.result){row(d.result.columns,"th");d.result.rows.slice(0,50).forEach(x=>row(x,"td"))}await queue()}
+ catch(e){s.textContent=e.message}b.disabled=false};
+queue();
+</script>
